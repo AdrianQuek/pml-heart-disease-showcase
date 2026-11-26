@@ -105,13 +105,34 @@
           </div>
         </div>
 
-        <figure class="hero-art-frame" style="margin: 0;">
-          <img src="assets/hero-heart-ml.jpg" alt="Editorial scientific illustration of a geometric heart composed of teal, coral, and slate data points with ROC and calibration curves." />
-          <figcaption class="hero-art-caption">
-            <span>Kaggle data855 × UCI Cleveland</span>
-            <span>Champion: Logistic Reg (t = 0.215)</span>
-          </figcaption>
-        </figure>
+        <div class="canvas-3d-shell stack-sm">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+            <div class="seg-group">
+              <button id="heroView3dBtn" type="button" class="seg-btn active">3D Feature Space</button>
+              <button id="heroViewArtBtn" type="button" class="seg-btn">Editorial Figure</button>
+            </div>
+            <div id="hero3dControls" style="display:flex;gap:6px;">
+              <button id="hero3dPlaneBtn" type="button" class="btn btn-sm active" title="Toggle separating plane">Plane</button>
+              <button id="hero3dPlayBtn" type="button" class="btn btn-sm">Pause Orbit</button>
+            </div>
+          </div>
+
+          <div id="hero3dWrap">
+            <canvas id="hero3dCanvas" class="canvas-3d" style="height:290px;" role="img" aria-label="Interactive 3D clinical feature space showing disease-present and disease-absent points separated by a decision hyperplane"></canvas>
+            <div class="canvas-3d-bar">
+              <span>Drag to rotate 3D view.</span>
+              <span class="mono"><span style="color:var(--chart-2);">● Present</span> · <span style="color:var(--chart-1);">● Absent</span></span>
+            </div>
+          </div>
+
+          <figure id="heroArtWrap" class="hero-art-frame hidden" style="margin: 0; border: 0; padding: 8px;">
+            <img src="assets/hero-heart-ml.jpg" alt="Editorial scientific illustration of a geometric heart composed of teal, coral, and slate data points with ROC and calibration curves." />
+            <figcaption class="hero-art-caption">
+              <span>Kaggle data855 × UCI Cleveland</span>
+              <span>Champion: Logistic Reg (t = 0.215)</span>
+            </figcaption>
+          </figure>
+        </div>
       </div>
 
       <!-- Visual Aid 1: 3-Pillar Zero-Leakage Illustrated Strip -->
@@ -618,13 +639,21 @@
             <span id="modelCardVariant" class="ste-tag">original</span>
           </div>
 
-          <!-- Dynamic Visual Aid #7: Conceptual 2D Decision Boundary SVG -->
+          <!-- Dynamic Visual Aid #7: Morphing 3D Probability Surface + 2D Slice -->
           <div class="card-subtle" style="padding:10px;">
-            <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;display:flex;justify-content:space-between;">
-              <span>Conceptual Decision Boundary</span>
-              <span class="mono">● Disease · ○ Absent</span>
+            <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
+              <span>Decision Geometry (Drag 3D)</span>
+              <div class="seg-group">
+                <button id="modelView3dBtn" type="button" class="seg-btn active">3D Surface</button>
+                <button id="modelView2dBtn" type="button" class="seg-btn">2D Slice</button>
+              </div>
             </div>
-            <svg id="modelBoundarySvg" viewBox="0 0 320 128" style="width:100%;height:auto;display:block;" role="img" aria-label="Conceptual decision boundary diagram"></svg>
+            <div id="model3dWrap">
+              <canvas id="model3dCanvas" class="canvas-3d" style="height:175px;" role="img" aria-label="Interactive 3D probability surface for the selected classifier"></canvas>
+            </div>
+            <div id="model2dWrap" class="hidden">
+              <svg id="modelBoundarySvg" viewBox="0 0 320 128" style="width:100%;height:auto;display:block;" role="img" aria-label="Conceptual decision boundary diagram"></svg>
+            </div>
           </div>
 
           <div class="stack-sm" style="font-size:13px;">
@@ -719,8 +748,22 @@
         </div>
 
         <div class="grid-12" style="align-items:start;">
-          <div class="col-span-8 svg-wrap">
-            <svg id="thresholdSvg" viewBox="0 0 620 295" style="min-width:480px;" role="img" aria-label="Threshold tradeoff curves"></svg>
+          <div class="col-span-8 stack-md">
+            <div class="svg-wrap">
+              <svg id="thresholdSvg" viewBox="0 0 620 295" style="min-width:480px;" role="img" aria-label="Threshold tradeoff curves"></svg>
+            </div>
+            <div class="card-subtle" style="padding:12px;">
+              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;font-size:12px;margin-bottom:8px;">
+                <strong>3D Cutting Plane View (Move slider above · Drag to rotate)</strong>
+                <span class="mono">
+                  <span class="text-success">● TP</span> ·
+                  <span class="text-warning">● FP</span> ·
+                  <span class="text-error">● FN</span> ·
+                  <span style="color:var(--chart-3);">● TN</span>
+                </span>
+              </div>
+              <canvas id="threshold3dCanvas" class="canvas-3d" style="height:230px;" role="img" aria-label="Interactive 3D probability cloud sliced by the live decision threshold plane"></canvas>
+            </div>
           </div>
 
           <div class="col-span-4 stack-sm">
@@ -1002,6 +1045,81 @@
         </div>
 
         <div id="inferDecisionBox" class="card-subtle" style="font-size:13px;"></div>
+
+        <!-- 3D Flip Artifact Cards -->
+        <div class="stack-sm" style="padding-top:6px;">
+          <div style="font-size:13px;"><strong>Inspect the three saved files:</strong> <span class="text-muted">Select any card to flip it in 3D and read its saved contract.</span></div>
+          <div class="flip-grid">
+            <div class="flip-card" role="button" tabindex="0" aria-label="Flip heart_schema.py card">
+              <div class="flip-card-inner">
+                <div class="flip-face">
+                  <div>
+                    <div class="mono text-primary" style="font-size:12px;font-weight:700;">FILE 01 · SCHEMA MODULE</div>
+                    <h4 style="margin:6px 0 4px;font-size:15px;" class="mono">heart_schema.py</h4>
+                    <p class="text-muted" style="margin:0;font-size:13px;">Fixed input rules shipped beside every saved model pipeline.</p>
+                  </div>
+                  <div class="mono text-primary" style="font-size:12px;">Select to flip ↻</div>
+                </div>
+                <div class="flip-face flip-back">
+                  <div style="font-size:12px;" class="mono">
+                    <div style="font-weight:700;margin-bottom:6px;color:var(--primary);">SourceSchemaCleaner</div>
+                    <div>• Checks 13 exact column names</div>
+                    <div>• Recodes ca=4 and thal=0 → NaN</div>
+                    <div>• Rejects invalid category codes</div>
+                    <div>• Learns 0 statistics in fit()</div>
+                  </div>
+                  <div class="mono text-muted" style="font-size:12px;">Select to return ↺</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flip-card" role="button" tabindex="0" aria-label="Flip logistic_regression.joblib card">
+              <div class="flip-card-inner">
+                <div class="flip-face">
+                  <div>
+                    <div class="mono text-primary" style="font-size:12px;font-weight:700;">FILE 02 · FITTED PIPELINE</div>
+                    <h4 style="margin:6px 0 4px;font-size:15px;" class="mono">logistic_regression.joblib</h4>
+                    <p class="text-muted" style="margin:0;font-size:13px;">Complete serialized preprocessing and classifier fitted on 241 dev rows.</p>
+                  </div>
+                  <div class="mono text-primary" style="font-size:12px;">Select to flip ↻</div>
+                </div>
+                <div class="flip-face flip-back">
+                  <div style="font-size:12px;" class="mono">
+                    <div style="font-weight:700;margin-bottom:6px;color:var(--primary);">Serialized Pipeline Checks</div>
+                    <div>• Refit time: 2.9 seconds</div>
+                    <div>• Reload parity: ≤ 1e-12</div>
+                    <div>• Single vs. batch parity: Pass</div>
+                    <div>• SHA-256 locked before test</div>
+                  </div>
+                  <div class="mono text-muted" style="font-size:12px;">Select to return ↺</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flip-card" role="button" tabindex="0" aria-label="Flip logistic_regression_final.json card">
+              <div class="flip-card-inner">
+                <div class="flip-face">
+                  <div>
+                    <div class="mono text-primary" style="font-size:12px;font-weight:700;">FILE 03 · OPERATING CONFIG</div>
+                    <h4 style="margin:6px 0 4px;font-size:15px;" class="mono">logistic_regression_final.json</h4>
+                    <p class="text-muted" style="margin:0;font-size:13px;">Human-readable operating threshold, class meaning, and audit hashes.</p>
+                  </div>
+                  <div class="mono text-primary" style="font-size:12px;">Select to flip ↻</div>
+                </div>
+                <div class="flip-face flip-back">
+                  <div style="font-size:12px;" class="mono">
+                    <div style="font-weight:700;margin-bottom:6px;color:var(--primary);">Frozen JSON Settings</div>
+                    <div>• threshold: 0.215</div>
+                    <div>• positive_class: disease=1</div>
+                    <div>• feature_variant: "original"</div>
+                    <div>• random_seed: 2026</div>
+                  </div>
+                  <div class="mono text-muted" style="font-size:12px;">Select to return ↺</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- Iteration Gate + Roadmap -->
@@ -1078,6 +1196,7 @@
     </div>
   </div>
 
+  <script src="three_visuals.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

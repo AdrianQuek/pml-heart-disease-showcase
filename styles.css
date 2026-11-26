@@ -856,3 +856,97 @@ input[type="range"] {
   .field-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hide-sm { display: none; }
 }
+
+/* ==========================================================================
+   3D Interactive Canvases & 3D Artifact Flip Cards
+   ========================================================================== */
+.canvas-3d-shell {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px;
+}
+
+.canvas-3d {
+  display: block;
+  width: 100%;
+  border-radius: var(--radius-sm);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-subtle);
+  touch-action: pan-y;
+}
+
+.canvas-3d-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* 3D Flip Cards (Stage 7 Production Artifacts) */
+.flip-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.flip-card {
+  perspective: 1100px;
+  min-height: 185px;
+  cursor: pointer;
+  outline: none;
+}
+
+.flip-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 185px;
+  transform-style: preserve-3d;
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.flip-card.is-flipped .flip-card-inner {
+  transform: rotateY(180deg);
+}
+
+.flip-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.flip-card:hover .flip-face {
+  border-color: var(--primary);
+}
+
+.flip-back {
+  transform: rotateY(180deg);
+  background: var(--surface);
+}
+
+@media (max-width: 900px) {
+  .flip-grid { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flip-card-inner, .roadmap-card { transition: none !important; }
+}
+

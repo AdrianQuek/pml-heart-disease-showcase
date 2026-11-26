@@ -460,6 +460,7 @@
     nextBtn.disabled = currentStage === 7;
     prevBtn.textContent = currentStage === 1 ? "← Overview" : "← Previous Stage";
     nextBtn.textContent = currentStage === 0 ? "Start Stage 1 →" : (currentStage === 7 ? "Completed" : "Next Stage →");
+    window.dispatchEvent(new Event("resize"));
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -866,6 +867,7 @@
     document.getElementById("modelCardLimit").textContent = m.limit;
     document.getElementById("modelCardAcc").textContent = `OOF Acc: ${((m.cm.tn + m.cm.tp) / 241 * 100).toFixed(1)}%`;
     renderModelBoundary(m.key);
+    if (window.PML3D) window.PML3D.setModelSurface(m.key);
     document.getElementById("oofCmGrid").innerHTML = `
       <div class="cm-cell"><div class="cm-cell-label">True Negative</div><div class="cm-cell-val">${m.cm.tn}</div></div>
       <div class="cm-cell"><div class="cm-cell-label">False Positive</div><div class="cm-cell-val text-warning">${m.cm.fp}</div></div>
@@ -968,6 +970,7 @@
   function renderThresholdLab() {
     const t = Number(document.getElementById("thresholdSlider").value);
     document.getElementById("thresholdReadout").textContent = t.toFixed(3);
+    if (window.PML3D) window.PML3D.setThresholdPlane(t);
     const cfg = THRESHOLD_MODELS[activeThModel];
     const m = computeMetricsAtT(activeThModel, t);
 
@@ -1346,4 +1349,56 @@
     renderQuiz();
   });
   renderQuiz();
+
+  // =========================================================================
+  // 11. INITIALIZE 3D VISUALIZERS & VIEW TOGGLES
+  // =========================================================================
+  const heroView3dBtn = document.getElementById("heroView3dBtn");
+  const heroViewArtBtn = document.getElementById("heroViewArtBtn");
+  const hero3dWrap = document.getElementById("hero3dWrap");
+  const hero3dControls = document.getElementById("hero3dControls");
+  const heroArtWrap = document.getElementById("heroArtWrap");
+  if (heroView3dBtn && heroViewArtBtn) {
+    heroView3dBtn.addEventListener("click", () => {
+      heroView3dBtn.classList.add("active");
+      heroViewArtBtn.classList.remove("active");
+      hero3dWrap.classList.remove("hidden");
+      hero3dControls.classList.remove("hidden");
+      heroArtWrap.classList.add("hidden");
+      window.dispatchEvent(new Event("resize"));
+    });
+    heroViewArtBtn.addEventListener("click", () => {
+      heroViewArtBtn.classList.add("active");
+      heroView3dBtn.classList.remove("active");
+      hero3dWrap.classList.add("hidden");
+      hero3dControls.classList.add("hidden");
+      heroArtWrap.classList.remove("hidden");
+    });
+  }
+
+  const modelView3dBtn = document.getElementById("modelView3dBtn");
+  const modelView2dBtn = document.getElementById("modelView2dBtn");
+  const model3dWrap = document.getElementById("model3dWrap");
+  const model2dWrap = document.getElementById("model2dWrap");
+  if (modelView3dBtn && modelView2dBtn) {
+    modelView3dBtn.addEventListener("click", () => {
+      modelView3dBtn.classList.add("active");
+      modelView2dBtn.classList.remove("active");
+      model3dWrap.classList.remove("hidden");
+      model2dWrap.classList.add("hidden");
+      window.dispatchEvent(new Event("resize"));
+    });
+    modelView2dBtn.addEventListener("click", () => {
+      modelView2dBtn.classList.add("active");
+      modelView3dBtn.classList.remove("active");
+      model3dWrap.classList.add("hidden");
+      model2dWrap.classList.remove("hidden");
+    });
+  }
+
+  if (window.PML3D) {
+    window.PML3D.initAll();
+    window.PML3D.setModelSurface(CV_LEADERBOARD[selectedCvIdx].key);
+    window.PML3D.setThresholdPlane(Number(document.getElementById("thresholdSlider").value));
+  }
 })();
