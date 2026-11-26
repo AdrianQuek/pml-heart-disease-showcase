@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Heart Disease Machine Learning — Interactive Leakage-Free Investigation</title>
+  <meta name="description" content="Interactive instructional site showing a leakage-free machine learning workflow on the verified Kaggle and UCI Cleveland heart disease dataset. Written in ASD-STE100 Simplified Technical English." />
+  <meta property="og:title" content="Heart Disease Machine Learning — Interactive Leakage-Free Investigation" />
+  <meta property="og:description" content="Explore 7 stages of leakage-free machine learning: label audits, schema rules, 6 model families, live threshold tuning, bootstrap intervals, and subgroup audits." />
+  <meta property="og:image" content="assets/hero-heart-ml.jpg" />
+  <meta property="og:type" content="website" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- Sticky Editorial Header -->
+  <header class="site-header">
+    <div class="container">
+      <div class="header-top">
+        <div id="brandHomeBtn" class="brand-block" role="button" tabindex="0" aria-label="Return to Overview Landing Page">
+          <div class="brand-meta">
+            <span>PML_Heart_Disease_Corrected.ipynb</span>
+            <span aria-hidden="true">·</span>
+            <span>SEED 2026</span>
+            <span class="hide-sm" aria-hidden="true">·</span>
+            <span class="hide-sm">ASD-STE100 Edition</span>
+          </div>
+          <div class="brand-title">Heart Disease Machine Learning Showcase</div>
+        </div>
+
+        <div class="header-actions">
+          <span id="stageProgressBadge" class="stage-badge hide-sm tabular">Overview</span>
+          <button id="themeToggleBtn" type="button" class="btn btn-sm" aria-label="Switch color theme">
+            <span id="themeToggleLabel">Dark Theme</span>
+          </button>
+          <button id="openGlossaryBtn" type="button" class="btn btn-sm">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            ML Glossary
+          </button>
+        </div>
+      </div>
+
+      <!-- Horizontal Navigation Strip (Overview + 7 Stages) -->
+      <nav aria-label="Investigation stages" class="stage-nav">
+        <button data-stage="0" class="nav-pill active" type="button">Overview</button>
+        <button data-stage="1" class="nav-pill" type="button">1. Provenance &amp; Split</button>
+        <button data-stage="2" class="nav-pill" type="button">2. EDA &amp; Schema</button>
+        <button data-stage="3" class="nav-pill" type="button">3. Ablation &amp; 6 Models</button>
+        <button data-stage="4" class="nav-pill" type="button">4. Tuning &amp; Threshold Lab</button>
+        <button data-stage="5" class="nav-pill" type="button">5. Sealed Final Test</button>
+        <button data-stage="6" class="nav-pill" type="button">6. Explain &amp; Bias Audit</button>
+        <button data-stage="7" class="nav-pill" type="button">7. Pipeline &amp; Quiz</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container site-main">
+
+    <!-- Scope & Writing Standard Bar -->
+    <aside class="scope-banner" aria-label="Scope notice">
+      <div>
+        <strong>Scope Notice:</strong>
+        <span>This site predicts recorded coronary disease status in 303 historical clinical records. It does not predict future heart attacks. It is an educational guide, not a clinical tool.</span>
+      </div>
+      <span class="ste-tag">Writing: ASD-STE100</span>
+    </aside>
+
+    <!-- =================================================================== -->
+    <!-- STAGE 0: HERO LANDING PAGE                                          -->
+    <!-- =================================================================== -->
+    <section id="stage-0" class="stage-panel active stack-lg">
+
+      <!-- Split Hero Banner -->
+      <div class="hero-grid">
+        <div>
+          <p class="stage-kicker">Interactive Machine Learning Guide · Built with AntiGravity</p>
+          <h1 class="hero-headline">Learn leakage-free machine learning through real cardiac data</h1>
+          <p class="hero-copy">
+            This interactive site translates <code class="mono">PML_Heart_Disease_Corrected.ipynb</code> into seven visual labs. Follow every step from raw file verification to the sealed final test. Test schema rules, compare six model families, and adjust decision thresholds in real time.
+          </p>
+
+          <div class="hero-actions">
+            <button id="heroStartBtn" type="button" class="btn btn-primary btn-lg">Start Stage 1: Provenance &amp; Split →</button>
+            <button id="heroLabBtn" type="button" class="btn btn-lg">Open Threshold Simulator</button>
+          </div>
+
+          <div class="hero-metrics tabular">
+            <div>
+              <div class="hero-metric-val">303 → 302</div>
+              <div class="hero-metric-lbl">Verified unique rows</div>
+            </div>
+            <div>
+              <div class="hero-metric-val">6 Models</div>
+              <div class="hero-metric-lbl">Compared across 3 feature sets</div>
+            </div>
+            <div>
+              <div class="hero-metric-val">0.967 AP</div>
+              <div class="hero-metric-lbl">Final test (Logistic Reg)</div>
+            </div>
+            <div>
+              <div class="hero-metric-val">0 Leaks</div>
+              <div class="hero-metric-lbl">61 test rows sealed first</div>
+            </div>
+          </div>
+        </div>
+
+        <figure class="hero-art-frame" style="margin: 0;">
+          <img src="assets/hero-heart-ml.jpg" alt="Editorial scientific illustration of a geometric heart composed of teal, coral, and slate data points with ROC and calibration curves." />
+          <figcaption class="hero-art-caption">
+            <span>Kaggle data855 × UCI Cleveland</span>
+            <span>Champion: Logistic Reg (t = 0.215)</span>
+          </figcaption>
+        </figure>
+      </div>
+
+      <!-- Visual Aid 1: 3-Pillar Zero-Leakage Illustrated Strip -->
+      <div class="card stack-md">
+        <div class="card-header" style="margin-bottom: 0;">
+          <div>
+            <h2 class="card-title">Three rules that keep this investigation honest</h2>
+            <p class="card-subtitle">Most tutorials break one of these rules in the first five lines of code.</p>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <!-- Pillar 1 -->
+          <div class="card-subtle stack-sm">
+            <svg viewBox="0 0 260 88" width="260" height="88" style="width:100%;height:auto;" role="img" aria-label="Label verification schematic">
+              <rect x="6" y="18" width="84" height="52" rx="6" fill="var(--surface)" stroke="var(--warning)" stroke-width="1.5" />
+              <text x="48" y="40" text-anchor="middle" fill="var(--text-muted)">Raw target</text>
+              <text x="48" y="59" text-anchor="middle" fill="var(--warning)" font-weight="700" class="mono">0 = Disease</text>
+              <path d="M 96 44 L 154 44" stroke="var(--primary)" stroke-width="2" fill="none" />
+              <polygon points="154,39 164,44 154,49" fill="var(--primary)" />
+              <text x="128" y="34" text-anchor="middle" fill="var(--primary)" font-weight="600">UCI check</text>
+              <rect x="168" y="18" width="86" height="52" rx="6" fill="var(--surface)" stroke="var(--success)" stroke-width="1.5" />
+              <text x="211" y="40" text-anchor="middle" fill="var(--text-muted)">Verified label</text>
+              <text x="211" y="59" text-anchor="middle" fill="var(--success)" font-weight="700" class="mono">1 = Present</text>
+            </svg>
+            <h3 style="margin:0;font-size:15px;">1. Check raw labels first</h3>
+            <p class="text-muted" style="margin:0;font-size:13px;">Match every row against UCI Cleveland records. Do not guess what code <code class="mono">0</code> or <code class="mono">1</code> means.</p>
+          </div>
+
+          <!-- Pillar 2 -->
+          <div class="card-subtle stack-sm">
+            <svg viewBox="0 0 260 88" width="260" height="88" style="width:100%;height:auto;" role="img" aria-label="Split before exploration schematic">
+              <rect x="6" y="24" width="66" height="40" rx="6" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" />
+              <text x="39" y="48" text-anchor="middle" fill="var(--text)" font-weight="700" class="mono">302 rows</text>
+              <path d="M 74 44 C 102 44, 102 22, 130 22" stroke="var(--chart-1)" stroke-width="2.2" fill="none" />
+              <path d="M 74 44 C 102 44, 102 66, 130 66" stroke="var(--chart-2)" stroke-width="2.2" stroke-dasharray="4 3" fill="none" />
+              <rect x="132" y="6" width="122" height="32" rx="6" fill="var(--surface)" stroke="var(--chart-1)" stroke-width="1.5" />
+              <text x="193" y="26" text-anchor="middle" fill="var(--chart-1)" font-weight="600" class="mono">241 Dev (EDA+CV)</text>
+              <rect x="132" y="50" width="122" height="32" rx="6" fill="var(--surface)" stroke="var(--chart-2)" stroke-width="1.5" stroke-dasharray="4 3" />
+              <text x="193" y="70" text-anchor="middle" fill="var(--chart-2)" font-weight="600" class="mono">61 Sealed Test</text>
+            </svg>
+            <h3 style="margin:0;font-size:15px;">2. Seal the test split early</h3>
+            <p class="text-muted" style="margin:0;font-size:13px;">Split 80/20 before exploration. Write the 61 test rows to disk and delete them from memory until Stage 5.</p>
+          </div>
+
+          <!-- Pillar 3 -->
+          <div class="card-subtle stack-sm">
+            <svg viewBox="0 0 260 88" width="260" height="88" style="width:100%;height:auto;" role="img" aria-label="Fold-level preprocessing schematic">
+              <rect x="6" y="14" width="166" height="60" rx="6" fill="var(--surface)" stroke="var(--chart-1)" stroke-width="1.5" />
+              <text x="89" y="34" text-anchor="middle" fill="var(--chart-1)" font-weight="600">Inside Training Fold Only</text>
+              <rect x="16" y="44" width="44" height="20" rx="3" fill="var(--surface-subtle)" stroke="var(--border)" />
+              <text x="38" y="58" text-anchor="middle" fill="var(--text)">Impute</text>
+              <rect x="67" y="44" width="44" height="20" rx="3" fill="var(--surface-subtle)" stroke="var(--border)" />
+              <text x="89" y="58" text-anchor="middle" fill="var(--text)">Scale</text>
+              <rect x="118" y="44" width="44" height="20" rx="3" fill="var(--surface-subtle)" stroke="var(--border)" />
+              <text x="140" y="58" text-anchor="middle" fill="var(--text)">Fit</text>
+              <path d="M 174 44 L 194 44" stroke="var(--text-muted)" stroke-width="1.8" fill="none" />
+              <polygon points="194,40 202,44 194,48" fill="var(--text-muted)" />
+              <rect x="204" y="20" width="50" height="48" rx="6" fill="var(--surface)" stroke="var(--chart-3)" stroke-width="1.5" />
+              <text x="229" y="41" text-anchor="middle" fill="var(--chart-3)" font-weight="600">Score</text>
+              <text x="229" y="57" text-anchor="middle" fill="var(--text-muted)">Fold</text>
+            </svg>
+            <h3 style="margin:0;font-size:15px;">3. Fit preprocessing per fold</h3>
+            <p class="text-muted" style="margin:0;font-size:13px;">Learn medians, modes, and scalers inside each training fold. Validation rows must never shape learned statistics.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Visual Aid 2: Interactive 7-Stage Visual Investigation Map -->
+      <div class="stack-sm">
+        <div class="card-header" style="margin-bottom: 4px;">
+          <div>
+            <h2 class="card-title">Seven-Stage Visual Investigation Map</h2>
+            <p class="card-subtitle">Select any card to jump directly to that interactive stage.</p>
+          </div>
+        </div>
+        <div id="heroRoadmapGrid" class="roadmap-grid"></div>
+      </div>
+
+      <!-- Visual Aid 3: Headline Findings Graphic + ASD-STE100 Explainer -->
+      <div class="grid-2">
+        <div class="card stack-sm">
+          <h2 class="card-title">Main Results at a Glance</h2>
+          <p class="card-subtitle">Summary of development cross-validation and final test scores for the champion model.</p>
+          <div class="svg-wrap">
+            <svg id="heroSummarySvg" viewBox="0 0 460 190" role="img" aria-label="Headline results comparison bars"></svg>
+          </div>
+        </div>
+
+        <div class="card stack-sm">
+          <h2 class="card-title">Why this site uses ASD-STE100 English</h2>
+          <p class="card-subtitle">Clear technical writing removes ambiguity for global readers.</p>
+          <div class="stack-sm" style="font-size: 13px; color: var(--text-muted);">
+            <div class="card-subtle">
+              <strong style="color: var(--text);">Short active sentences:</strong> Instructions stay under 20 words and start with clear action verbs such as <em>Select</em>, <em>Move</em>, or <em>Compare</em>.
+            </div>
+            <div class="card-subtle">
+              <strong style="color: var(--text);">One word, one meaning:</strong> No contractions (<code class="mono">do not</code>, not <code class="mono">don't</code>) and consistent Technical Names such as <code class="mono">Average Precision</code> and <code class="mono">Wilson interval</code>.
+            </div>
+            <div class="card-subtle">
+              <strong style="color: var(--text);">Visual aids first:</strong> Every core concept pairs concise STE100 prose with an interactive diagram, table, or live simulator.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- STAGE 1: PROVENANCE, LABEL AUDIT & LEAKAGE-FREE SPLIT               -->
+    <!-- =================================================================== -->
+    <section id="stage-1" class="stage-panel stack-lg">
+      <div>
+        <p class="stage-kicker">Stage 1 · Data Integrity Before Exploration</p>
+        <h2 class="stage-heading">Verify raw labels and seal the test set before exploration</h2>
+        <p class="stage-lead">
+          Check the source files with SHA-256 hashes before you open any plots. Match all 303 rows against UCI Cleveland records to confirm label meanings. Remove one exact duplicate row, then split the data 80/20 before exploratory data analysis starts.
+        </p>
+      </div>
+
+      <div class="grid-4 tabular">
+        <div class="kpi-card">
+          <div class="kpi-label">Source Rows Checked</div>
+          <div class="kpi-value">303 → 302</div>
+          <div class="kpi-sub">100% UCI Cleveland record match</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Label Reversal Found</div>
+          <div class="kpi-value text-warning">raw 0 = Present</div>
+          <div class="kpi-sub">Recoded to <code class="mono">disease_present = 1</code></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Development Set (80%)</div>
+          <div class="kpi-value">241 rows</div>
+          <div class="kpi-sub">110 Present (45.6%) · 131 Absent</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Sealed Final Test (20%)</div>
+          <div class="kpi-value">61 rows</div>
+          <div class="kpi-sub">28 Present (45.9%) · 33 Absent</div>
+        </div>
+      </div>
+
+      <!-- Interactive Data Funnel SVG -->
+      <div class="card stack-md">
+        <div class="card-header" style="margin-bottom:0;">
+          <div>
+            <h3 class="card-title">Zero-Leakage Data Funnel</h3>
+            <p class="card-subtitle">Select any stage box to read the exact rule enforced in the notebook.</p>
+          </div>
+          <span class="ste-tag">SHA-256: 7c301436…3d859</span>
+        </div>
+
+        <div class="svg-wrap">
+          <svg id="funnelSvg" viewBox="0 0 920 225" style="min-width:660px;" role="img" aria-label="Data provenance and split funnel">
+            <path d="M 185 110 L 235 110" stroke="var(--border)" stroke-width="2.5" fill="none" />
+            <path d="M 415 110 L 465 110" stroke="var(--border)" stroke-width="2.5" fill="none" />
+            <path d="M 645 110 C 685 110, 685 58, 720 58" stroke="var(--chart-1)" stroke-width="3" fill="none" />
+            <path d="M 645 110 C 685 110, 685 162, 720 162" stroke="var(--chart-2)" stroke-width="3" stroke-dasharray="5 4" fill="none" />
+
+            <g class="funnel-node" data-node="acquire" style="cursor:pointer;">
+              <rect x="10" y="55" width="175" height="110" rx="8" fill="var(--surface-subtle)" stroke="var(--primary)" stroke-width="2.5" />
+              <text x="24" y="80" fill="var(--text-muted)" font-weight="600">1. ACQUIRE &amp; HASH</text>
+              <text x="24" y="106" fill="var(--text)" font-weight="700" style="font-size:16px">303 Raw Rows</text>
+              <text x="24" y="128" fill="var(--text-muted)">13 predictors + target</text>
+              <text x="24" y="148" fill="var(--text-muted)">SHA-256 byte lock</text>
+            </g>
+
+            <g class="funnel-node" data-node="audit" style="cursor:pointer;">
+              <rect x="235" y="55" width="180" height="110" rx="8" fill="var(--surface-subtle)" stroke="var(--border)" stroke-width="1.5" />
+              <text x="249" y="80" fill="var(--text-muted)" font-weight="600">2. UCI CROSS-CHECK</text>
+              <text x="249" y="106" fill="var(--text)" font-weight="700" style="font-size:16px">303 / 303 Match</text>
+              <text x="249" y="128" fill="var(--warning)" font-weight="600">raw 0 → disease = 1</text>
+              <text x="249" y="148" fill="var(--text-muted)">8 shared clinical keys</text>
+            </g>
+
+            <g class="funnel-node" data-node="dedup" style="cursor:pointer;">
+              <rect x="465" y="55" width="180" height="110" rx="8" fill="var(--surface-subtle)" stroke="var(--border)" stroke-width="1.5" />
+              <text x="479" y="80" fill="var(--text-muted)" font-weight="600">3. REMOVE COPY</text>
+              <text x="479" y="106" fill="var(--text)" font-weight="700" style="font-size:16px">302 Unique Rows</text>
+              <text x="479" y="128" fill="var(--text-muted)">1 exact 14-field copy</text>
+              <text x="479" y="148" fill="var(--text-muted)">removed before split</text>
+            </g>
+
+            <g class="funnel-node" data-node="dev" style="cursor:pointer;">
+              <rect x="720" y="14" width="190" height="88" rx="8" fill="var(--surface-subtle)" stroke="var(--chart-1)" stroke-width="1.5" />
+              <text x="734" y="38" fill="var(--chart-1)" font-weight="700">DEVELOPMENT (80%)</text>
+              <text x="734" y="62" fill="var(--text)" font-weight="700" style="font-size:16px">241 Records</text>
+              <text x="734" y="82" fill="var(--text-muted)">EDA · 5-Fold &amp; Nested CV</text>
+            </g>
+
+            <g class="funnel-node" data-node="test" style="cursor:pointer;">
+              <rect x="720" y="118" width="190" height="88" rx="8" fill="var(--surface-subtle)" stroke="var(--chart-2)" stroke-width="1.5" stroke-dasharray="4 3" />
+              <text x="734" y="142" fill="var(--chart-2)" font-weight="700">SEALED TEST (20%)</text>
+              <text x="734" y="166" fill="var(--text)" font-weight="700" style="font-size:16px">61 Records</text>
+              <text x="734" y="186" fill="var(--text-muted)">Removed from RAM til Stage 5</text>
+            </g>
+          </svg>
+        </div>
+
+        <div id="funnelDetailBox" class="card-subtle" style="font-size:13px;">
+          <strong>1. Acquire and Hash:</strong>
+          <span class="text-muted">The code checks Kaggle <code class="mono">heart.csv</code> and UCI <code class="mono">processed.cleveland.data</code> against fixed SHA-256 digests. If one byte changes, the notebook stops immediately.</span>
+        </div>
+      </div>
+
+      <!-- Visual Aid 4: Leaky vs. Zero-Leakage Architecture SVG + Interactive Label Toggle -->
+      <div class="grid-2">
+        <div class="card stack-md">
+          <div class="card-header" style="margin-bottom:0;">
+            <div>
+              <h3 class="card-title">Visual Guide: Leaky vs. Leakage-Free Flow</h3>
+              <p class="card-subtitle">Compare how test data enters training in a leaky workflow versus this notebook.</p>
+            </div>
+          </div>
+
+          <div class="svg-wrap">
+            <svg viewBox="0 0 460 220" style="min-width:340px;" role="img" aria-label="Leaky versus leakage-free pipeline comparison">
+              <!-- Leaky Row -->
+              <text x="8" y="18" fill="var(--error)" font-weight="700">✕ LEAKY WORKFLOW (AVOIDED)</text>
+              <rect x="8" y="28" width="104" height="44" rx="6" fill="var(--surface-subtle)" stroke="var(--error)" stroke-width="1.4" />
+              <text x="60" y="48" text-anchor="middle" fill="var(--text)" font-weight="600">All 303 Rows</text>
+              <text x="60" y="63" text-anchor="middle" fill="var(--text-muted)">EDA + Scale</text>
+              <path d="M 114 50 L 146 50" stroke="var(--error)" stroke-width="2" />
+              <rect x="148" y="28" width="112" height="44" rx="6" fill="var(--surface-subtle)" stroke="var(--error)" stroke-width="1.4" />
+              <text x="204" y="48" text-anchor="middle" fill="var(--text)" font-weight="600">Split After Fit</text>
+              <text x="204" y="63" text-anchor="middle" fill="var(--error)">Test stats leak</text>
+              <path d="M 262 50 L 294 50" stroke="var(--error)" stroke-width="2" />
+              <rect x="296" y="28" width="156" height="44" rx="6" fill="var(--surface-subtle)" stroke="var(--error)" stroke-width="1.4" />
+              <text x="374" y="48" text-anchor="middle" fill="var(--text)" font-weight="600">Tune on Test Score</text>
+              <text x="374" y="63" text-anchor="middle" fill="var(--error)">Inflated accuracy</text>
+
+              <line x1="8" y1="98" x2="452" y2="98" stroke="var(--border)" stroke-dasharray="4 4" />
+
+              <!-- Clean Row -->
+              <text x="8" y="122" fill="var(--success)" font-weight="700">✓ THIS NOTEBOOK (ZERO LEAKAGE)</text>
+              <rect x="8" y="132" width="104" height="54" rx="6" fill="var(--surface-subtle)" stroke="var(--success)" stroke-width="1.5" />
+              <text x="60" y="154" text-anchor="middle" fill="var(--text)" font-weight="600">Split First</text>
+              <text x="60" y="171" text-anchor="middle" fill="var(--success)">241 Dev / 61 Seal</text>
+              <path d="M 114 159 L 146 159" stroke="var(--success)" stroke-width="2" />
+              <rect x="148" y="132" width="128" height="54" rx="6" fill="var(--surface-subtle)" stroke="var(--success)" stroke-width="1.5" />
+              <text x="212" y="154" text-anchor="middle" fill="var(--text)" font-weight="600">Fold Pipelines</text>
+              <text x="212" y="171" text-anchor="middle" fill="var(--text-muted)">Fit inside train fold</text>
+              <path d="M 278 159 L 308 159" stroke="var(--success)" stroke-width="2" />
+              <rect x="310" y="132" width="142" height="54" rx="6" fill="var(--surface-subtle)" stroke="var(--success)" stroke-width="1.5" />
+              <text x="381" y="154" text-anchor="middle" fill="var(--text)" font-weight="600">Open Test Once</text>
+              <text x="381" y="171" text-anchor="middle" fill="var(--success)">Frozen models</text>
+              <text x="8" y="210" fill="var(--text-muted)">Code assertion verified: 0 shared records between development and final test.</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="card stack-md">
+          <div class="card-header" style="margin-bottom:0;">
+            <div>
+              <h3 class="card-title">The Inverted Label Trap</h3>
+              <p class="card-subtitle">Select a mode to compare verified labels with raw labels.</p>
+            </div>
+            <div class="seg-group">
+              <button id="labelModeCorrected" type="button" class="seg-btn active">Verified</button>
+              <button id="labelModeNaive" type="button" class="seg-btn">Raw Unchecked</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table tabular">
+              <thead>
+                <tr>
+                  <th>Kaggle <code class="mono">target</code></th>
+                  <th>UCI <code class="mono">num &gt; 0</code></th>
+                  <th>Rows</th>
+                  <th>Meaning Used</th>
+                </tr>
+              </thead>
+              <tbody id="labelAuditRows"></tbody>
+            </table>
+          </div>
+
+          <div id="labelAuditCallout" class="card-subtle" style="font-size:13px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- STAGE 2: EDA, SCHEMA CLEANER & ASSOCIATIONS                         -->
+    <!-- =================================================================== -->
+    <section id="stage-2" class="stage-panel stack-lg">
+      <div>
+        <p class="stage-kicker">Stage 2 · Development-Only Exploration (n = 241)</p>
+        <h2 class="stage-heading">Inspect measurements, decode hidden missing values, map associations</h2>
+        <p class="stage-lead">
+          Explore only the 241 development records. Treat categorical codes as labels, not numeric amounts. Convert hidden missing codes (<code class="mono">ca = 4</code> and <code class="mono">thal = 0</code>) to <code class="mono">NaN</code> with fixed schema rules. Do not delete incomplete rows.
+        </p>
+      </div>
+
+      <!-- Visual Aids 5 & 6: Class Balance/Missingness + Numeric Box-Whisker Plot -->
+      <div class="grid-2">
+        <div class="card stack-md">
+          <div>
+            <h3 class="card-title">Class Balance &amp; Hidden Missing Codes (Dev)</h3>
+            <p class="card-subtitle">Fixed schema rules reveal 5 missing entries across 241 development rows.</p>
+          </div>
+          <div class="svg-wrap">
+            <svg id="edaBalanceSvg" viewBox="0 0 460 195" style="min-width:320px;" role="img" aria-label="Development class balance and missing value counts"></svg>
+          </div>
+        </div>
+
+        <div class="card stack-md">
+          <div>
+            <h3 class="card-title">Numeric Feature Ranges (Min · IQR · Median · Max)</h3>
+            <p class="card-subtitle">Each bar shows the 25%–75% interquartile range, median line, and mean diamond.</p>
+          </div>
+          <div class="svg-wrap">
+            <svg id="boxPlotSvg" viewBox="0 0 460 195" style="min-width:340px;" role="img" aria-label="Numeric feature box and whisker distributions"></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive SourceSchemaCleaner Tester -->
+      <div class="card stack-md">
+        <div class="card-header" style="margin-bottom:0;">
+          <div>
+            <h3 class="card-title">Interactive <code class="mono">SourceSchemaCleaner</code> Tester</h3>
+            <p class="card-subtitle">Select a preset or enter values below. The cleaner applies fixed rules and learns zero statistics.</p>
+          </div>
+          <div class="header-actions">
+            <button data-preset="valid" class="schema-preset btn btn-sm" type="button">Valid Row</button>
+            <button data-preset="missing" class="schema-preset btn btn-sm" type="button">Hidden NaN (ca=4, thal=0)</button>
+            <button data-preset="outlier" class="schema-preset btn btn-sm" type="button">High Chol (564)</button>
+            <button data-preset="badcode" class="schema-preset btn btn-sm" type="button">Invalid Code (cp=9)</button>
+          </div>
+        </div>
+
+        <div class="field-grid">
+          <div>
+            <label class="field-label" for="sc_age">age (years)</label>
+            <input id="sc_age" class="field-input tabular" type="number" value="55" />
+          </div>
+          <div>
+            <label class="field-label" for="sc_cp">cp (0–3)</label>
+            <input id="sc_cp" class="field-input tabular" type="number" value="0" />
+          </div>
+          <div>
+            <label class="field-label" for="sc_chol">chol (mg/dL)</label>
+            <input id="sc_chol" class="field-input tabular" type="number" value="327" />
+          </div>
+          <div>
+            <label class="field-label" for="sc_ca">ca (0–3; 4=NaN)</label>
+            <input id="sc_ca" class="field-input tabular" type="number" value="0" />
+          </div>
+          <div>
+            <label class="field-label" for="sc_thal">thal (1–3; 0=NaN)</label>
+            <input id="sc_thal" class="field-input tabular" type="number" value="2" />
+          </div>
+        </div>
+
+        <div id="schemaResultBox" class="card-subtle mono" style="font-size:13px;"></div>
+      </div>
+
+      <!-- Spearman + Cramér's V -->
+      <div class="grid-2">
+        <div class="card stack-sm">
+          <div>
+            <h3 class="card-title">Numeric Spearman Associations (Dev)</h3>
+            <p class="card-subtitle">Point to or select any cell to inspect its monotonic correlation.</p>
+          </div>
+          <div class="svg-wrap">
+            <svg id="spearmanSvg" viewBox="0 0 430 345" style="min-width:330px;" role="img" aria-label="Spearman correlation matrix"></svg>
+          </div>
+          <div id="spearmanInsight" class="card-subtle" style="font-size:13px;">
+            <strong>Strongest numeric links:</strong> <code class="mono">thalach</code> (−0.43) and <code class="mono">oldpeak</code> (+0.41) correlate most strongly with <code class="mono">disease_present</code>.
+          </div>
+        </div>
+
+        <div class="card stack-sm" style="display:flex;flex-direction:column;justify-content:space-between;">
+          <div class="stack-sm">
+            <div>
+              <h3 class="card-title">Categorical Associations (Cramér's V)</h3>
+              <p class="card-subtitle">Association with <code class="mono">disease_present</code> from 0.00 (none) to 1.00 (complete).</p>
+            </div>
+            <div class="legend-row">
+              <span class="legend-item"><span class="legend-swatch" style="background:var(--chart-2);"></span>Specialist test</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:var(--chart-1);"></span>Basic measurement</span>
+            </div>
+            <div id="cramersContainer" class="stack-sm" style="padding-top:4px;"></div>
+          </div>
+          <div class="card-subtle" style="font-size:13px;margin-top:14px;">
+            <strong>Important Rule:</strong> Association is not predictive importance. Association does not prove causation.
+          </div>
+        </div>
+      </div>
+
+      <!-- Filterable Dictionary -->
+      <div class="card stack-md">
+        <div class="card-header" style="margin-bottom:0;">
+          <div>
+            <h3 class="card-title">Corrected Data Dictionary (13 Predictors + Verified Target)</h3>
+            <p class="card-subtitle">Filter fields by data type or by specialist-test requirement.</p>
+          </div>
+          <div class="seg-group">
+            <button data-dict-filter="all" class="dict-filter seg-btn active" type="button">All (14)</button>
+            <button data-dict-filter="numeric" class="dict-filter seg-btn" type="button">Numeric (5)</button>
+            <button data-dict-filter="categorical" class="dict-filter seg-btn" type="button">Categorical (8)</button>
+            <button data-dict-filter="specialist" class="dict-filter seg-btn" type="button">Specialist (7)</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Field</th>
+                <th>Type</th>
+                <th>Missing (Dev)</th>
+                <th>In Reduced Panel?</th>
+                <th>Corrected Meaning &amp; Dev Range</th>
+              </tr>
+            </thead>
+            <tbody id="dictTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- STAGE 3: FEATURE ABLATION & 6-MODEL COMPARISON                      -->
+    <!-- =================================================================== -->
+    <section id="stage-3" class="stage-panel stack-lg">
+      <div>
+        <p class="stage-kicker">Stage 3 · 5-Fold Stratified Development Cross-Validation</p>
+        <h2 class="stage-heading">Compare three feature sets across six classical model families</h2>
+        <p class="stage-lead">
+          Evaluate all models on the same 5 saved development folds. Use <strong>Average Precision (AP)</strong> as the primary ranking score. Keep the original 13 features unless another variant improves mean CV AP by at least <strong>+0.005</strong>.
+        </p>
+      </div>
+
+      <!-- Feature Ablation Bar Chart -->
+      <div class="card stack-md">
+        <div class="card-header" style="margin-bottom:0;">
+          <div>
+            <h3 class="card-title">Feature Engineering Ablation Results</h3>
+            <p class="card-subtitle">Compare Original (13 predictors), Interactions (+3 pairwise products), and Reduced (6 basic features).</p>
+          </div>
+          <div class="legend-row">
+            <span class="legend-item"><span class="legend-swatch" style="background:var(--chart-1);"></span>Original (13)</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:var(--chart-3);"></span>Interactions (+3)</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:var(--chart-2);"></span>Reduced (6)</span>
+          </div>
+        </div>
+
+        <div class="svg-wrap">
+          <svg id="ablationSvg" viewBox="0 0 880 310" style="min-width:640px;" role="img" aria-label="Feature ablation grouped bar chart"></svg>
+        </div>
+
+        <div class="grid-3" style="font-size:13px;">
+          <div class="card-subtle">
+            <strong>Extra interactions did not help:</strong>
+            <p class="text-muted" style="margin:4px 0 0;">Pairwise products lowered Logistic Regression AP from 0.905 to 0.894. Only Decision Tree cleared the +0.005 gain rule.</p>
+          </div>
+          <div class="card-subtle">
+            <strong>Specialist features carry strong signal:</strong>
+            <p class="text-muted" style="margin:4px 0 0;">Removing exercise tests, <code class="mono">ca</code>, and <code class="mono">thal</code> caused a 0.10 to 0.17 AP drop across all competitive models.</p>
+          </div>
+          <div class="card-subtle">
+            <strong>Three finalists shortlisted:</strong>
+            <p class="text-muted" style="margin:4px 0 0;">Top three families on development CV AP: Logistic Regression (0.905), Random Forest (0.890), and RBF SVM (0.885).</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Leaderboard + Visual Model Anatomy Card -->
+      <div class="grid-12">
+        <div class="card col-span-7 stack-sm">
+          <div class="card-header" style="margin-bottom:0;">
+            <div>
+              <h3 class="card-title">Development CV Leaderboard (Selected Variant)</h3>
+              <p class="card-subtitle">Select any model row to inspect its decision boundary diagram and confusion matrix.</p>
+            </div>
+            <span class="ste-tag">t = 0.50</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table tabular">
+              <thead>
+                <tr>
+                  <th>Model</th>
+                  <th>AP (Mean ± SD)</th>
+                  <th>ROC-AUC</th>
+                  <th>Recall</th>
+                  <th>Spec.</th>
+                  <th>Brier</th>
+                </tr>
+              </thead>
+              <tbody id="cvLeaderboardBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Visual Model Inspector with Dynamic 2D Decision Boundary SVG -->
+        <div class="card col-span-5 stack-md">
+          <div class="card-header" style="margin-bottom:0;">
+            <div>
+              <div id="modelCardBadge" class="mono text-primary" style="font-size:12px;font-weight:600;">FINALIST #1</div>
+              <h3 id="modelCardTitle" class="card-title" style="font-size:18px;margin-top:2px;">Logistic Regression</h3>
+            </div>
+            <span id="modelCardVariant" class="ste-tag">original</span>
+          </div>
+
+          <!-- Dynamic Visual Aid #7: Conceptual 2D Decision Boundary SVG -->
+          <div class="card-subtle" style="padding:10px;">
+            <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;display:flex;justify-content:space-between;">
+              <span>Conceptual Decision Boundary</span>
+              <span class="mono">● Disease · ○ Absent</span>
+            </div>
+            <svg id="modelBoundarySvg" viewBox="0 0 320 128" style="width:100%;height:auto;display:block;" role="img" aria-label="Conceptual decision boundary diagram"></svg>
+          </div>
+
+          <div class="stack-sm" style="font-size:13px;">
+            <div><strong>How it works:</strong> <span id="modelCardHow" class="text-muted"></span></div>
+            <div><strong>Main limit:</strong> <span id="modelCardLimit" class="text-muted"></span></div>
+          </div>
+
+          <div class="stack-sm">
+            <div style="display:flex;justify-content:space-between;font-size:12px;">
+              <strong>Dev Out-of-Fold Confusion Matrix (n = 241)</strong>
+              <span id="modelCardAcc" class="mono text-muted tabular"></span>
+            </div>
+            <div id="oofCmGrid" class="cm-grid tabular"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- STAGE 4: NESTED CV TUNING & LIVE THRESHOLD SIMULATOR                -->
+    <!-- =================================================================== -->
+    <section id="stage-4" class="stage-panel stack-lg">
+      <div>
+        <p class="stage-kicker">Stage 4 · Nested Hyperparameter Tuning &amp; Operating Threshold</p>
+        <h2 class="stage-heading">Tune finalists cleanly, prefer simplicity, and lock the threshold</h2>
+        <p class="stage-lead">
+          Use 3×3 nested cross-validation with 20 randomized draws per inner search. Select the champion before the final test using a <strong>0.010 AP simplicity margin</strong>. Choose each operating threshold to maximize <strong>F2 score</strong> while keeping <strong>Specificity ≥ 0.60</strong>.
+        </p>
+      </div>
+
+      <!-- Visual Aid 8: 3x3 Nested CV Architecture SVG + Parsimony Band -->
+      <div class="grid-12">
+        <div class="card col-span-5 stack-md">
+          <div>
+            <h3 class="card-title">How 3×3 Nested Cross-Validation Works</h3>
+            <p class="card-subtitle">Inner loops tune settings. Outer folds score the chosen pipeline on unseen development rows.</p>
+          </div>
+          <div class="svg-wrap">
+            <svg id="nestedGridSvg" viewBox="0 0 360 215" style="min-width:300px;" role="img" aria-label="3 by 3 nested cross-validation architecture diagram"></svg>
+          </div>
+          <div class="card-subtle" style="font-size:13px;">
+            <strong>Key Rule:</strong> The inner search <code class="mono">best_score_</code> is a selection score. It is not an independent test estimate.
+          </div>
+        </div>
+
+        <div class="card col-span-7 stack-md">
+          <div class="card-header" style="margin-bottom:0;">
+            <div>
+              <h3 class="card-title">Nested CV Results &amp; Simplicity Parsimony Band</h3>
+              <p class="card-subtitle">Outer validation AP (solid bars with ±SD) versus training AP (light bars).</p>
+            </div>
+            <span class="ste-tag">Margin: ΔAP ≤ 0.010</span>
+          </div>
+
+          <div class="svg-wrap">
+            <svg id="nestedCvSvg" viewBox="0 0 560 215" style="min-width:440px;" role="img" aria-label="Nested CV outer validation and training AP"></svg>
+          </div>
+
+          <div class="card-subtle" style="font-size:13px;">
+            <strong>Why Logistic Regression is Champion:</strong>
+            <span class="text-muted">Random Forest scored 0.887 AP and Logistic Regression scored 0.884 AP. The 0.003 gap sits inside the 0.010 margin. Under the predeclared simplicity order, Logistic Regression becomes the frozen champion with the smallest train–validation gap (0.055).</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- LIVE INTERACTIVE THRESHOLD SIMULATOR -->
+      <div class="card stack-md">
+        <div class="card-header" style="margin-bottom:0;">
+          <div>
+            <h3 class="card-title">Interactive Lab: Operating Threshold Simulator</h3>
+            <p class="card-subtitle">Select a finalist and move the slider. Watch how Recall, Specificity, Precision, and F2 change.</p>
+          </div>
+          <div class="seg-group">
+            <button data-th-model="lr" class="th-model-btn seg-btn active" type="button">Logistic Reg (0.215)</button>
+            <button data-th-model="rf" class="th-model-btn seg-btn" type="button">Random Forest (0.330)</button>
+            <button data-th-model="svm" class="th-model-btn seg-btn" type="button">RBF SVM (0.260)</button>
+          </div>
+        </div>
+
+        <div class="card-subtle" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;">
+          <div style="flex:1;min-width:220px;">
+            <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;">
+              <label for="thresholdSlider"><strong>Decision Threshold</strong> (<code class="mono">P ≥ t</code> flags positive)</label>
+              <span id="thresholdReadout" class="mono tabular" style="font-weight:700;font-size:15px;">0.215</span>
+            </div>
+            <input id="thresholdSlider" type="range" min="0.05" max="0.95" step="0.005" value="0.215" />
+          </div>
+          <div class="header-actions">
+            <button id="snapChosenBtn" type="button" class="btn btn-sm btn-primary">Use Chosen Cutoff</button>
+            <button id="snapDefaultBtn" type="button" class="btn btn-sm">Use Default 0.50</button>
+          </div>
+        </div>
+
+        <div class="grid-12" style="align-items:start;">
+          <div class="col-span-8 svg-wrap">
+            <svg id="thresholdSvg" viewBox="0 0 620 295" style="min-width:480px;" role="img" aria-label="Threshold tradeoff curves"></svg>
+          </div>
+
+          <div class="col-span-4 stack-sm">
+            <div id="feasibilityStatus" class="card-subtle" style="font-size:13px;font-weight:600;"></div>
+            <div class="grid-2 tabular" style="gap:8px;">
+              <div class="card-subtle" style="padding:10px;">
+                <div class="kpi-label">Recall (Sens.)</div>
+                <div id="thRecall" style="font-size:19px;font-weight:700;">—</div>
+              </div>
+              <div class="card-subtle" style="padding:10px;">
+                <div class="kpi-label">Specificity</div>
+                <div id="thSpec" style="font-size:19px;font-weight:700;">—</div>
+              </div>
+              <div class="card-subtle" style="padding:10px;">
+                <div class="kpi-label">Precision</div>
+                <div id="thPrec" style="font-size:19px;font-weight:700;">—</div>
+              </div>
+              <div class="card-subtle" style="padding:10px;">
+                <div class="kpi-label">F2 Score</div>
+                <div id="thF2" style="font-size:19px;font-weight:700;">—</div>
+              </div>
+            </div>
+            <div style="font-size:12px;font-weight:600;color:var(--text-muted);">Simulated Dev OOF Outcomes (n = 241)</div>
+            <div id="thCmGrid" class="cm-grid tabular"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- STAGE 5: SEALED FINAL TEST ASSESSMENT (n = 61)                      -->
+    <!-- =================================================================== -->
+    <section id="stage-5" class="stage-panel stack-lg">
+      <div>
+        <p class="stage-kicker">Stage 5 · One Planned Final-Test Assessment (n = 61)</p>
+        <h2 class="stage-heading">Open the sealed 61-record test set once and report uncertainty</h2>
+        <p class="stage-lead">
+          Save all three fitted pipelines, JSON configs, SHA-256 hashes, and fixed thresholds first. Then open <code class="mono">sealed_final_test.csv</code> once. Run 1,000 stratified bootstrap resamples to quantify small-sample uncertainty.
+        </p>
+      </div>
+
+      <!-- Visual Aid 9: Freeze-to-Evaluate Audit Strip SVG -->
+      <div class="card">
+        <div class="svg-wrap">
+          <svg viewBox="0 0 880 82" style="min-width:640px;" role="img" aria-label="Four-step sealed final test audit sequence">
+            <rect x="6" y="14" width="192" height="54" rx="7" fill="var(--surface-subtle)" stroke="var(--primary)" stroke-width="1.5" />
+            <text x="20" y="36" fill="var(--primary)" font-weight="700">1. FREEZE ARTIFACTS</text>
+            <text x="20" y="54" fill="var(--text-muted)">Save 3 .joblib + SHA-256</text>
+            <path d="M 200 41 L 226 41" stroke="var(--border)" stroke-width="2" />
+            <rect x="228" y="14" width="194" height="54" rx="7" fill="var(--surface-subtle)" stroke="var(--border)" stroke-width="1.5" />
+            <text x="242" y="36" fill="var(--text)" font-weight="700">2. OPEN SEALED CSV</text>
+            <text x="242" y="54" fill="var(--text-muted)">Read 61 test rows once</text>
+            <path d="M 424 41 L 450 41" stroke="var(--border)" stroke-width="2" />
+            <rect x="452" y="14" width="194" height="54" rx="7" fill="var(--surface-subtle)" stroke="var(--border)" stroke-width="1.5" />
+            <text x="466" y="36" fill="var(--text)" font-weight="700">3. APPLY FIXED CUTOFFS</text>
+            <text x="466" y="54" fill="var(--text-muted)">t = 0.215 · 0.260 · 0.330</text>
+            <path d="M 648 41 L 674 41" stroke="var(--border)" stroke-width="2" />
+            <rect x="676" y="14" width="198" height="54" rx="7" fill="var(--surface-subtle)" stroke="var(--chart-2)" stroke-width="1.5" />
+            <text x="690" y="36" fill="var(--chart-2)" font-weight="700">4. BOOTSTRAP × 1,000</text>
+            <text x="690" y="54" fill="var(--text-muted)">Compute 95% intervals</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- 3-Finalist Test Scorecards -->
+      <div class="grid-3 tabular">
+        <div class="card stack-sm">
+          <div class="card-header" style="margin-bottom:0;">
+            <div>
+              <div class="mono text-success" style="font-size:12px;font-weight:700;">FROZEN CHAMPION</div>
+              <h3 class="card-title">Logistic Regression</h3>
+            </div>
+            <span class="ste-tag">t = 0.215</span>
+          </div>
+          <div class="grid-3" style="gap:8px;">
+            <div class="card-subtle" style="padding:8px;"><div class="kpi-label">AP</div><div style="font-size:17px;font-weight:700;">0.967</div></div>
+            <div class="card-subtle" style="padding:8px;"><div class="kpi-label">AUC</div><div style="font-size:17px;font-weight:700;">0.970</div></div>
+            <div class="card-subtle" style="padding:8px;"><div class="kpi-label">Brier</div><div style="font-size:17px;font-weight:700;">0.073</div></div>
+          </div>
+          <div class="cm-grid">
+            <div class="cm-cell"><div class="cm-cell-label">TN</div><div class="cm-cell-val">25</div></div>
+            <div class="cm-cell"><div class="cm-cell-label">FP</div><div class="cm-cell-val text-warning">8</div></div>
+            <div class="cm-cell"><div class="cm-cell-label">FN</div><div class="cm-cell-val text-error">2</div></div>
+            <div class="cm-cell"><div class="cm-cell-label">TP</div><div class="cm-cell-val text-success">26</div></div>
+          </div>
+          <div class="text-muted" style="display:flex;justify-content:space-between;font-size:12px;padding-top:6px;border-top:1px solid var(--border-subtle);">
+            <span>Recall 92.9% · Spec 75.8%</span><span>Acc 83.6%</span>
+          </div>
+        </div>
+
+        <div class="card stack-sm">
+          <div class="card-header" style="margin-bottom:0;">
+            <div>
+              <div class="mono text-muted" style="font-size:12px;">FINALIST #2</div>
+              <h3 class="card-title">RBF SVM</h3>
+            </div>
+            <span class="ste-tag">t = 0.260</span>
+          </div>
+          <div class="grid-3" style="gap:8px;">
+            <div class="card-subtle" style="padding:8px;"><div class="kpi-label">AP</div><div style="font-size:17px;font-weight:700;">0.962</div></div>
+            <div class="card-subtle" style="padding:8px;"><div class="kpi-label">AUC</div><div style="font-size:17px;font-weight:700;">0.963</div></div>
+            <div class="card-subtle" style="padding:8px;"><div class="kpi-label">Brier</div><div style="font-size:17px;font-weight:700;">0.078</div></div>
+          </div>
+          <div class="cm-grid">
+            <div class="cm-cell"><div class="cm-cell-label">TN</div><div class="cm-cell-val">25</div></div>
+            <div class="cm-cell"><div class="cm-cell-label">FP</div><div class="cm-cell-val text-warning">8</div></div>
+            <div class="cm-cell"><div class="cm-cell-label">FN</div><div class="cm-cell-val text-error">2</div></div>
+            <div class="cm-cell"><div class="cm-cell-label">TP</div><div class="cm-cell-val text-success">26</div></div>
+          </div>
+          <div class="text-muted" style="display:flex;justify-content:space-between;font-size:12px;padding-top:6px;border-top:1px solid var(--border-subtle);">
+            <span>Recall 92.9% · Spec 75.8%</span><span>Acc 83.6%</span>
+          </div>
+        </div>
+
+        <div class="card stack-sm">
+          <div class="card-header" style="margin-bottom:0;">
+            <div>
+              <div class="mono text-muted" style="font-size:12px;">FINALIST #3</div>
+              <h3 class="card-title">Random Forest</h3>
+            </div>
+            <span class="ste-tag">t = 0.330</span>
+          </div>
+          <div class="grid-3" style="gap:8px;">
+            <div class="card-subtle" style="padding:8px;"><div class="kpi-label">AP</div><div style="font-size:17px;font-weight:700;">0.947</div></div>
+            <div class="card-subtle" style="padding:8px;"><div class="kpi-label">AUC</div><div style="font-size:17px;font-weight:700;">0.955</div></div>
+            <div class="card-subtle" style="padding:8px;"><div class="kpi-label">Brier</div><div style="font-size:17px;font-weight:700;">0.105</div></div>
+          </div>
+          <div class="cm-grid">
+            <div class="cm-cell"><div class="cm-cell-label">TN</div><div class="cm-cell-val">23</div></div>
+            <div class="cm-cell"><div class="cm-cell-label">FP</div><div class="cm-cell-val text-warning">10</div></div>
+            <div class="cm-cell"><div class="cm-cell-label">FN</div><div class="cm-cell-val text-error">1</div></div>
+            <div class="cm-cell"><div class="cm-cell-label">TP</div><div class="cm-cell-val text-success">27</div></div>
+          </div>
+          <div class="text-muted" style="display:flex;justify-content:space-between;font-size:12px;padding-top:6px;border-top:1px solid var(--border-subtle);">
+            <span>Recall 96.4% · Spec 69.7%</span><span>Acc 82.0%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bootstrap Forest Plot + Curves -->
+      <div class="grid-2">
+        <div class="card stack-md">
+          <div class="card-header" style="margin-bottom:0;">
+            <div>
+              <h3 class="card-title">1,000-Bootstrap 95% Uncertainty Intervals</h3>
+              <p class="card-subtitle">Select a metric to inspect test-sample uncertainty on 61 rows.</p>
+            </div>
+            <select id="bootMetricSelect" aria-label="Select bootstrap metric" class="field-select" style="width:auto;">
+              <option value="average_precision">Average Precision</option>
+              <option value="roc_auc">ROC-AUC</option>
+              <option value="recall">Recall (Sensitivity)</option>
+              <option value="specificity">Specificity</option>
+              <option value="accuracy">Accuracy</option>
+              <option value="brier">Brier Score (lower is better)</option>
+            </select>
+          </div>
+          <div class="svg-wrap">
+            <svg id="bootstrapSvg" viewBox="0 0 460 210" style="min-width:340px;" role="img" aria-label="Bootstrap 95 percent intervals"></svg>
+          </div>
+          <div id="bootTakeaway" class="card-subtle" style="font-size:13px;"></div>
+        </div>
+
+        <div class="card stack-md">
+          <div class="card-header" style="margin-bottom:0;">
+            <div>
+              <h3 class="card-title">Final-Test Curves &amp; Calibration</h3>
+              <p class="card-subtitle">Switch between ROC, Precision–Recall, and 5-bin calibration.</p>
+            </div>
+            <div class="seg-group">
+              <button data-curve="roc" class="curve-btn seg-btn active" type="button">ROC</button>
+              <button data-curve="pr" class="curve-btn seg-btn" type="button">PR</button>
+              <button data-curve="cal" class="curve-btn seg-btn" type="button">Calibration</button>
+            </div>
+          </div>
+          <div class="svg-wrap">
+            <svg id="testCurveSvg" viewBox="0 0 460 245" style="min-width:340px;" role="img" aria-label="Final test evaluation curves"></svg>
+          </div>
+          <div id="curveNote" class="card-subtle" style="font-size:13px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- STAGE 6: EXPLAINABILITY, SUBGROUP AUDIT & FAILURE ANATOMY           -->
+    <!-- =================================================================== -->
+    <section id="stage-6" class="stage-panel stack-lg">
+      <div>
+        <p class="stage-kicker">Stage 6 · Held-Out Explainability, Subgroup Audit &amp; Errors</p>
+        <h2 class="stage-heading">Find what drives the models and inspect where they fail</h2>
+        <p class="stage-lead">
+          Measure permutation importance by shuffling raw input features on held-out outer development folds. Pair feature explanations with a small-sample subgroup audit and individual failure records.
+        </p>
+      </div>
+
+      <!-- Visual Aid 10: Specialist vs. Routine Importance Share + Full Permutation Chart -->
+      <div class="card stack-md">
+        <div class="card-header" style="margin-bottom:0;">
+          <div>
+            <h3 class="card-title">Held-Out Permutation Importance (AP Drop ± SD)</h3>
+            <p class="card-subtitle">Select a finalist. Coral bars require specialist cardiac or exercise testing.</p>
+          </div>
+          <div class="seg-group">
+            <button data-imp-model="lr" class="imp-btn seg-btn active" type="button">Logistic Reg</button>
+            <button data-imp-model="rf" class="imp-btn seg-btn" type="button">Random Forest</button>
+            <button data-imp-model="svm" class="imp-btn seg-btn" type="button">RBF SVM</button>
+          </div>
+        </div>
+
+        <!-- Visual Share Strip -->
+        <div id="importanceShareBox" class="card-subtle stack-sm"></div>
+
+        <div class="svg-wrap">
+          <svg id="importanceSvg" viewBox="0 0 820 380" style="min-width:560px;" role="img" aria-label="Permutation importance chart"></svg>
+        </div>
+
+        <div class="card-subtle" style="font-size:13px;">
+          <strong>Practical Limit:</strong> Across all three models, the leading features are <code class="mono">ca</code>, <code class="mono">cp</code>, and <code class="mono">thal</code>. Heavy reliance on specialist tests limits use in low-resource screening settings.
+        </div>
+      </div>
+
+      <!-- Subgroup Audit + Failure Cases -->
+      <div class="grid-12">
+        <div class="card col-span-7 stack-md">
+          <div class="card-header" style="margin-bottom:0;">
+            <div>
+              <h3 class="card-title">Subgroup Audit (Champion, t = 0.215)</h3>
+              <p class="card-subtitle">Recall with 95% Wilson intervals. This is a diagnostic check, not a fairness certification.</p>
+            </div>
+            <div class="seg-group">
+              <button data-audit-part="dev" class="audit-btn seg-btn active" type="button">Dev OOF (241)</button>
+              <button data-audit-part="test" class="audit-btn seg-btn" type="button">Final Test (61)</button>
+            </div>
+          </div>
+
+          <div id="subgroupContainer" class="stack-sm"></div>
+          <div id="subgroupWarning" class="card-subtle" style="font-size:13px;"></div>
+        </div>
+
+        <div class="card col-span-5 stack-md">
+          <div>
+            <h3 class="card-title">Final-Test Failure Cases</h3>
+            <p class="card-subtitle">All 2 False Negatives and 3 sample False Positives (of 8 total) against threshold 0.215.</p>
+          </div>
+          <div id="failureCards" class="stack-sm"></div>
+          <div class="card-subtle" style="font-size:13px;">
+            <strong>Near-Boundary Misses:</strong> Both False Negatives (#286 at 0.208 and #254 at 0.198) fell within 0.017 of the 0.215 cutoff.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- STAGE 7: PRODUCTION PIPELINE, ITERATION GATE & QUIZ                 -->
+    <!-- =================================================================== -->
+    <section id="stage-7" class="stage-panel stack-lg">
+      <div>
+        <p class="stage-kicker">Stage 7 · Production Artifacts, Stop Rule &amp; Comprehension Check</p>
+        <h2 class="stage-heading">Package the frozen pipeline and stop tuning on exposed data</h2>
+        <p class="stage-lead">
+          Pair each saved <code class="mono">.joblib</code> file with <code class="mono">heart_schema.py</code> and its companion JSON threshold file. Do not rely on default <code class="mono">.predict()</code> because it ignores the chosen 0.215 operating cutoff.
+        </p>
+      </div>
+
+      <!-- Visual Aid 11: Production Artifact Architecture SVG -->
+      <div class="card stack-md">
+        <div class="card-header" style="margin-bottom:0;">
+          <div>
+            <h3 class="card-title">Production Bundle Trace: De-Identified Dev Record #0</h3>
+            <p class="card-subtitle">Toggle the threshold rule to compare saved JSON inference with default <code class="mono">.predict()</code>.</p>
+          </div>
+          <div class="seg-group">
+            <button id="inferUseSaved" type="button" class="seg-btn active">Saved JSON (t = 0.215)</button>
+            <button id="inferUseDefault" type="button" class="seg-btn">Default .predict() (t = 0.50)</button>
+          </div>
+        </div>
+
+        <div class="svg-wrap">
+          <svg id="pipelineArchSvg" viewBox="0 0 880 155" style="min-width:660px;" role="img" aria-label="Production inference pipeline diagram"></svg>
+        </div>
+
+        <div id="inferDecisionBox" class="card-subtle" style="font-size:13px;"></div>
+      </div>
+
+      <!-- Iteration Gate + Roadmap -->
+      <div class="grid-2">
+        <div class="card stack-sm">
+          <h3 class="card-title">Iteration Review: Should We Repeat?</h3>
+          <p class="text-muted" style="margin:0;font-size:13px;">
+            All three finalists passed every pre-test check (train–validation AP gap &lt; 0.12, outer-fold SD &lt; 0.10, beats dummy AP 0.456). Because the 61 test rows are now open, do not tune again on these records.
+          </p>
+          <div class="stack-sm" style="padding-top:4px;font-size:13px;">
+            <div class="card-subtle" style="display:flex;justify-content:space-between;padding:10px 12px;">
+              <span>Logistic Regression (gap 0.055 · SD 0.066)</span>
+              <span class="mono text-success" style="font-weight:700;">PASS</span>
+            </div>
+            <div class="card-subtle" style="display:flex;justify-content:space-between;padding:10px 12px;">
+              <span>Random Forest (gap 0.073 · SD 0.061)</span>
+              <span class="mono text-success" style="font-weight:700;">PASS</span>
+            </div>
+            <div class="card-subtle" style="display:flex;justify-content:space-between;padding:10px 12px;">
+              <span>RBF SVM (gap 0.057 · SD 0.047)</span>
+              <span class="mono text-success" style="font-weight:700;">PASS</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card stack-sm">
+          <h3 class="card-title">Next Steps (New Independent Data Required)</h3>
+          <div class="stack-sm" style="font-size:13px;color:var(--text-muted);">
+            <div class="card-subtle" style="padding:10px 12px;"><strong style="color:var(--text);">01. Collect representative data:</strong> Historical Cleveland clinical records do not represent community populations.</div>
+            <div class="card-subtle" style="padding:10px 12px;"><strong style="color:var(--text);">02. Confirm feature timing:</strong> Check which tests exist at the exact moment a screening decision occurs.</div>
+            <div class="card-subtle" style="padding:10px 12px;"><strong style="color:var(--text);">03. Test a reduced panel prospectively:</strong> Measure real performance without specialist cardiac imaging.</div>
+            <div class="card-subtle" style="padding:10px 12px;"><strong style="color:var(--text);">04. Audit subgroups at scale:</strong> Use larger samples to shrink Wilson intervals and measure calibration reliably.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6-Question ASD-STE100 Self-Check Quiz -->
+      <div class="card stack-md">
+        <div class="card-header" style="margin-bottom:0;">
+          <div>
+            <h3 class="card-title">Check Your Understanding (6 Questions)</h3>
+            <p class="card-subtitle">Select one answer for each question to check your mastery of leakage-free ML.</p>
+          </div>
+          <div class="header-actions">
+            <span id="quizScoreBadge" class="stage-badge tabular">Score: 0 / 6</span>
+            <button id="resetQuizBtn" type="button" class="btn btn-sm">Reset Quiz</button>
+          </div>
+        </div>
+        <div id="quizContainer" class="grid-2"></div>
+      </div>
+    </section>
+
+    <!-- Bottom Navigation -->
+    <footer class="site-footer">
+      <button id="prevStageBtn" type="button" class="btn" disabled>← Previous</button>
+      <div class="footer-meta">
+        Source: <code class="mono">PML_Heart_Disease_Corrected.ipynb</code> · ASD-STE100 Simplified Technical English · Built with AntiGravity
+      </div>
+      <button id="nextStageBtn" type="button" class="btn btn-primary">Start Stage 1 →</button>
+    </footer>
+  </main>
+
+  <!-- Slide-Over ML Mini-Glossary Drawer -->
+  <div id="glossaryOverlay" class="drawer-overlay" role="dialog" aria-modal="true" aria-labelledby="glossaryHeading">
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <div>
+          <h2 id="glossaryHeading" class="card-title">ML Glossary &amp; KPI Guide</h2>
+          <p class="card-subtitle">Short ASD-STE100 definitions for key terms</p>
+        </div>
+        <button id="closeGlossaryBtn" type="button" class="btn btn-sm">Close</button>
+      </div>
+      <div id="glossaryList" class="drawer-body"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
