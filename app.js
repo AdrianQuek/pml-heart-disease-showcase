@@ -47,8 +47,8 @@
       svg: `<svg viewBox="0 0 120 42" width="120" height="42"><rect x="28" y="5" width="76" height="7" rx="2" fill="var(--chart-2)"/><rect x="28" y="16" width="54" height="7" rx="2" fill="var(--chart-1)"/><rect x="28" y="27" width="44" height="7" rx="2" fill="var(--chart-2)"/><line x1="28" y1="3" x2="28" y2="38" stroke="var(--text)"/></svg>`
     },
     {
-      stage: 7, num: "STAGE 07", stat: "6-Question Quiz", title: "Pipeline & Quiz",
-      desc: "Trace the saved production bundle and check your mastery with six questions.",
+      stage: 7, num: "STAGE 07", stat: "3 Saved Files", title: "Pipeline & Stop Rule",
+      desc: "Trace the saved production bundle, inspect artifact contracts, and review the stop rule.",
       svg: `<svg viewBox="0 0 120 42" width="120" height="42"><rect x="4" y="12" width="24" height="18" rx="3" fill="var(--surface-subtle)" stroke="var(--border)"/><line x1="28" y1="21" x2="40" y2="21" stroke="var(--primary)" stroke-width="1.8"/><rect x="40" y="12" width="30" height="18" rx="3" fill="var(--surface-subtle)" stroke="var(--primary)"/><line x1="70" y1="21" x2="82" y2="21" stroke="var(--primary)" stroke-width="1.8"/><rect x="82" y="12" width="32" height="18" rx="3" fill="var(--success)" fill-opacity="0.2" stroke="var(--success)"/></svg>`
     }
   ];
@@ -341,69 +341,6 @@
     { id: 40,  age: 51, sex: "Female", cp: "2 (Non-ang.)", bp: 140, chol: 308, actual: 0, prob: 0.348, pred: 1, type: "False positive" },
     { id: 70,  age: 54, sex: "Male", cp: "2 (Non-ang.)", bp: 120, chol: 258, actual: 0, prob: 0.449, pred: 1, type: "False positive" },
     { id: 95,  age: 53, sex: "Male", cp: "0 (Asympt.)", bp: 142, chol: 226, actual: 0, prob: 0.831, pred: 1, type: "False positive" }
-  ];
-
-  const QUIZ_QUESTIONS = [
-    {
-      q: "1. Why must you check which numeric code means disease present before you compute recall?",
-      options: [
-        "Scikit-learn stops if labels use 0 and 1",
-        "Without a check, recall can measure healthy rows instead of disease rows",
-        "Reversing labels increases ROC-AUC automatically"
-      ],
-      correct: 1,
-      explain: "In this verified Kaggle file, raw target=0 means disease present. Without verification, recall evaluates the wrong class."
-    },
-    {
-      q: "2. Why must you fit the imputer and scaler inside each CV training fold?",
-      options: [
-        "Validation rows must never influence learned fill values or means",
-        "It makes single-thread Python code run faster",
-        "StandardScaler fails on datasets smaller than 300 rows"
-      ],
-      correct: 0,
-      explain: "Fitting preprocessing on all development rows leaks validation statistics into training folds and inflates CV scores."
-    },
-    {
-      q: "3. Why does a high Average Precision (0.967) not prove that probabilities are calibrated?",
-      options: [
-        "Average Precision checks only the top 10 predictions",
-        "Ranking order and probability accuracy are different properties",
-        "Average Precision requires at least 10,000 test records"
-      ],
-      correct: 1,
-      explain: "A model can rank positive rows cleanly above negative rows while still outputting poorly calibrated probability numbers."
-    },
-    {
-      q: "4. Why must a different final-test AP leader not replace the preselected champion?",
-      options: [
-        "A 61-row test set is noisy; picking from it creates new model selection",
-        "Logistic Regression always beats Random Forest on every dataset",
-        "Saved joblib files cannot be replaced after creation"
-      ],
-      correct: 0,
-      explain: "Choosing a winner after reading test outcomes leaks test data into model selection and breaks test independence."
-    },
-    {
-      q: "5. Why does removing specialist tests (ca, thal, exercise ECG) change the practical problem?",
-      options: [
-        "It breaks scikit-learn ColumnTransformer syntax",
-        "Model inputs must exist at the exact time a decision is made",
-        "Smaller feature sets always overfit more than full feature sets"
-      ],
-      correct: 1,
-      explain: "A screening tool cannot use fluoroscopy or stress-test defect codes if those tests do not exist during initial screening."
-    },
-    {
-      q: "6. Why does reshuffling the 80/20 split after viewing test scores not create a fresh test?",
-      options: [
-        "Python random seeds work only one time",
-        "Those rows already shaped our knowledge and design choices",
-        "Stratified splitting works only once per CSV file"
-      ],
-      correct: 1,
-      explain: "Once test records inform our analysis, reusing them in a new split is not independent validation. New data are required."
-    }
   ];
 
   const GLOSSARY = [
@@ -1266,7 +1203,7 @@
   }).join("");
 
   // =========================================================================
-  // 10. STAGE 7: PRODUCTION ARCHITECTURE SVG & 6-QUESTION QUIZ
+  // 10. STAGE 7: PRODUCTION ARCHITECTURE SVG
   // =========================================================================
   function renderInference(useSaved) {
     document.getElementById("inferUseSaved").classList.toggle("active", useSaved);
@@ -1308,47 +1245,6 @@
   document.getElementById("inferUseSaved").addEventListener("click", () => renderInference(true));
   document.getElementById("inferUseDefault").addEventListener("click", () => renderInference(false));
   renderInference(true);
-
-  // Quiz
-  const quizAnswers = {};
-  function renderQuiz() {
-    const correct = Object.entries(quizAnswers).filter(([qi, opt]) => QUIZ_QUESTIONS[qi].correct === opt).length;
-    document.getElementById("quizScoreBadge").textContent = `Score: ${correct} / ${QUIZ_QUESTIONS.length}`;
-
-    document.getElementById("quizContainer").innerHTML = QUIZ_QUESTIONS.map((item, qi) => {
-      const picked = quizAnswers[qi], done = picked !== undefined;
-      return `
-        <div class="card-subtle stack-sm" style="font-size:13px;">
-          <strong>${item.q}</strong>
-          <div class="stack-sm" style="gap:6px;">
-            ${item.options.map((opt, oi) => {
-              let cls = "quiz-opt";
-              let mark = "";
-              if (done) {
-                if (oi === item.correct) { cls += " is-correct"; mark = " ✓"; }
-                else if (oi === picked) { cls += " is-wrong"; mark = " ✕"; }
-                else { cls += " is-dim"; }
-              }
-              return `<button type="button" data-qi="${qi}" data-oi="${oi}" class="${cls}">${opt}${mark}</button>`;
-            }).join("")}
-          </div>
-          ${done ? `<div class="text-muted"><strong class="${picked === item.correct ? 'text-success' : 'text-error'}">${picked === item.correct ? 'Correct:' : 'Review:'}</strong> ${item.explain}</div>` : ""}
-        </div>
-      `;
-    }).join("");
-
-    document.querySelectorAll(".quiz-opt").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        quizAnswers[Number(btn.dataset.qi)] = Number(btn.dataset.oi);
-        renderQuiz();
-      });
-    });
-  }
-  document.getElementById("resetQuizBtn").addEventListener("click", () => {
-    Object.keys(quizAnswers).forEach((k) => delete quizAnswers[k]);
-    renderQuiz();
-  });
-  renderQuiz();
 
   // =========================================================================
   // 11. INITIALIZE 3D VISUALIZERS & VIEW TOGGLES

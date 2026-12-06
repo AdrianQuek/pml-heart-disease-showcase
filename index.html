@@ -49,7 +49,7 @@
         <button data-stage="4" class="nav-pill" type="button">4. Tuning &amp; Threshold Lab</button>
         <button data-stage="5" class="nav-pill" type="button">5. Sealed Final Test</button>
         <button data-stage="6" class="nav-pill" type="button">6. Explain &amp; Bias Audit</button>
-        <button data-stage="7" class="nav-pill" type="button">7. Pipeline &amp; Quiz</button>
+        <button data-stage="7" class="nav-pill" type="button">7. Pipeline &amp; Stop Rule</button>
       </nav>
     </div>
   </header>
@@ -1016,11 +1016,11 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- STAGE 7: PRODUCTION PIPELINE, ITERATION GATE & QUIZ                 -->
+    <!-- STAGE 7: PRODUCTION PIPELINE & ITERATION GATE                       -->
     <!-- =================================================================== -->
     <section id="stage-7" class="stage-panel stack-lg">
       <div>
-        <p class="stage-kicker">Stage 7 · Production Artifacts, Stop Rule &amp; Comprehension Check</p>
+        <p class="stage-kicker">Stage 7 · Production Artifacts &amp; Stop Rule</p>
         <h2 class="stage-heading">Package the frozen pipeline and stop tuning on exposed data</h2>
         <p class="stage-lead">
           Pair each saved <code class="mono">.joblib</code> file with <code class="mono">heart_schema.py</code> and its companion JSON threshold file. Do not rely on default <code class="mono">.predict()</code> because it ignores the chosen 0.215 operating cutoff.
@@ -1154,21 +1154,6 @@
             <div class="card-subtle" style="padding:10px 12px;"><strong style="color:var(--text);">04. Audit subgroups at scale:</strong> Use larger samples to shrink Wilson intervals and measure calibration reliably.</div>
           </div>
         </div>
-      </div>
-
-      <!-- 6-Question ASD-STE100 Self-Check Quiz -->
-      <div class="card stack-md">
-        <div class="card-header" style="margin-bottom:0;">
-          <div>
-            <h3 class="card-title">Check Your Understanding (6 Questions)</h3>
-            <p class="card-subtitle">Select one answer for each question to check your mastery of leakage-free ML.</p>
-          </div>
-          <div class="header-actions">
-            <span id="quizScoreBadge" class="stage-badge tabular">Score: 0 / 6</span>
-            <button id="resetQuizBtn" type="button" class="btn btn-sm">Reset Quiz</button>
-          </div>
-        </div>
-        <div id="quizContainer" class="grid-2"></div>
       </div>
     </section>
 

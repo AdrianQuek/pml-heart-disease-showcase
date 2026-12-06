@@ -11,7 +11,7 @@ This site explains a leakage-free machine learning workflow on 303 historical cl
 ## Features
 
 - **Hero landing page** with custom editorial artwork, three-pillar zero-leakage visual diagram, and clickable seven-stage roadmap.
-- **ASD-STE100 Simplified Technical English** throughout instructions, callouts, glossary, and comprehension checks.
+- **ASD-STE100 Simplified Technical English** throughout instructions, callouts, and glossary.
 - **Interactive visual labs:**
   1. Zero-leakage data funnel, leaky vs. clean architecture comparison, and label-inversion toggle.
   2. Class balance graphic, numeric box-and-whisker ranges, `SourceSchemaCleaner` tester, Spearman heatmap, and Cramér's V chart.
@@ -19,7 +19,7 @@ This site explains a leakage-free machine learning workflow on 303 historical cl
   4. 3×3 nested CV grid, simplicity parsimony band, and live operating threshold simulator (`0.05`–`0.95`).
   5. Sealed 61-record final test scorecards, 1,000-bootstrap 95% intervals, and switchable ROC / PR / calibration curves.
   6. Specialist vs. basic permutation importance share, subgroup Wilson intervals, and test failure-case cards.
-  7. Production `.joblib` + `.json` bundle trace and a six-question self-check quiz.
+  7. Production `.joblib` + `.json` bundle trace, saved artifact cards, and iteration stop rule.
 
 ## Local Preview
 
